@@ -4,6 +4,7 @@ import com.lamplighter.LamplighterMod;
 import com.lamplighter.item.DiaryPageItem;
 import com.lamplighter.item.FlintWickItem;
 import com.lamplighter.item.MinersBellItem;
+import com.lamplighter.item.RustedPickaxeItem;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraftforge.common.ForgeSpawnEggItem;
@@ -37,6 +38,9 @@ public class ModItems {
             () -> new DiaryPageItem(2, new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> DIARY_PAGE_3 = ITEMS.register("diary_page_3",
             () -> new DiaryPageItem(3, new Item.Properties().stacksTo(1)));
+
+    public static final RegistryObject<Item> RUSTED_PICKAXE = ITEMS.register("rusted_pickaxe",
+            () -> new RustedPickaxeItem(new Item.Properties().stacksTo(1).durability(420)));
 
     public static final RegistryObject<Item> LAMPLIGHTER_SPAWN_EGG = ITEMS.register("lamplighter_spawn_egg",
             () -> new ForgeSpawnEggItem(ModEntities.LAMPLIGHTER, 0x1E1B1A, 0x7CE7DE, new Item.Properties()));

@@ -22,6 +22,7 @@ public class ModCreativeTabs {
                         output.accept(ModItems.EXTINGUISHED_TORCH.get());
                         output.accept(ModItems.FALSE_LANTERN.get());
                         output.accept(ModItems.MINERS_BELL.get());
+                        output.accept(ModItems.RUSTED_PICKAXE.get());
                         output.accept(ModItems.FLINT_WICK.get());
                         output.accept(ModItems.DIARY_PAGE_1.get());
                         output.accept(ModItems.DIARY_PAGE_2.get());

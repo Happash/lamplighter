@@ -15,5 +15,7 @@
   "lore.lamplighter.page.hint": "Right-click to read",
   "lore.lamplighter.page.1": "\"Day 14. Someone in the Coal Watch keeps extinguishing lamps on the lower drift.\"",
   "lore.lamplighter.page.2": "\"Day 21. It freezes when watched from afar. Never stare closely.\"",
-  "lore.lamplighter.page.3": "\"Day 27. It fears salt and loud bells. Do not follow the pale lantern in the dark.\""
+  "lore.lamplighter.page.3": "\"Day 27. It fears salt and loud bells. Do not follow the pale lantern in the dark.\"",
+  "item.lamplighter.rusted_pickaxe": "Lamplighter's Heavy Pickaxe",
+  "item.lamplighter.rusted_pickaxe.tooltip": "Left behind where the shadows pulled him under."
 }
