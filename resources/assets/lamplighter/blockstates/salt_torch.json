@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "lamplighter:block/salt_torch"
+    }
+  }
+}
