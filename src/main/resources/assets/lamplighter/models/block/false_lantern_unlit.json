@@ -1,6 +1,8 @@
 {
   "parent": "minecraft:block/template_lantern",
+  "render_type": "minecraft:cutout",
   "textures": {
-    "lantern": "lamplighter:block/false_lantern_unlit"
+    "lantern": "lamplighter:block/false_lantern_unlit",
+    "particle": "lamplighter:block/false_lantern_unlit"
   }
 }
