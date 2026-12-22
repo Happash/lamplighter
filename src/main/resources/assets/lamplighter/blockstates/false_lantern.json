@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=true": {
+      "model": "lamplighter:block/false_lantern_lit"
+    },
+    "lit=false": {
+      "model": "lamplighter:block/false_lantern_unlit"
+    }
+  }
+}

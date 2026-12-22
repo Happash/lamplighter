@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "lamplighter:block/extinguished_torch"
+    }
+  }
+}

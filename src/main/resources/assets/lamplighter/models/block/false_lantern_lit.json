@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/template_lantern",
+  "textures": {
+    "lantern": "lamplighter:block/false_lantern_lit"
+  }
+}
