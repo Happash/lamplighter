@@ -41,7 +41,6 @@ import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache
 import software.bernie.geckolib.core.animation.AnimatableManager;
 import software.bernie.geckolib.core.animation.AnimationController;
 import software.bernie.geckolib.core.animation.RawAnimation;
-import software.bernie.geckolib.core.object.PlayState;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 public class LamplighterEntity extends Monster implements GeoEntity {
@@ -70,8 +69,10 @@ public class LamplighterEntity extends Monster implements GeoEntity {
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private int stunTicks = 0;
-    private int stareTicks = 0;
     private int huntCooldown = 0;
+    private int roarTimer = 260;
+    private int wailTimer = 460;
+    private int distantWatchTicks = 0;
     private int customDeathTicks = 0;
     private boolean pickaxeDropped = false;
 
@@ -84,7 +85,7 @@ public class LamplighterEntity extends Monster implements GeoEntity {
     public static AttributeSupplier.Builder createAttributes() {
         return Monster.createMonsterAttributes()
                 .add(Attributes.MAX_HEALTH, 100.0D)
-                .add(Attributes.MOVEMENT_SPEED, 0.24D)
+                .add(Attributes.MOVEMENT_SPEED, 0.25D)
                 .add(Attributes.ATTACK_DAMAGE, 9.0D)
                 .add(Attributes.FOLLOW_RANGE, 36.0D)
                 .add(Attributes.KNOCKBACK_RESISTANCE, 0.9D);
@@ -121,8 +122,13 @@ public class LamplighterEntity extends Monster implements GeoEntity {
 
     @Override
     public boolean doHurtTarget(Entity target) {
+        if (this.isFrozen()) return false;
         this.entityData.set(DATA_ATTACK_TICKS, 14);
-        this.playSound(SoundEvents.ANVIL_LAND, 0.65F, 0.6F);
+        this.playSound(SoundEvents.ANVIL_LAND, 0.75F, 0.58F);
+        // Ward charm reduces incoming damage if player holds/carries one
+        if (target instanceof Player player && player.getInventory().contains(new ItemStack(ModItems.WARD_CHARM.get()))) {
+            return target.hurt(this.damageSources().mobAttack(this), (float)(this.getAttributeValue(Attributes.ATTACK_DAMAGE) * 0.7D));
+        }
         return super.doHurtTarget(target);
     }
 
@@ -132,13 +138,12 @@ public class LamplighterEntity extends Monster implements GeoEntity {
         if (!this.level().isClientSide) {
             this.entityData.set(DATA_DYING, true);
             this.getNavigation().stop();
-            this.level().playSound(null, this.blockPosition(), ModSounds.ENTITY_HUNT.get(), SoundSource.HOSTILE, 1.8F, 0.5F);
+            this.level().playSound(null, this.blockPosition(), ModSounds.ENTITY_HUNT.get(), SoundSource.HOSTILE, 2.0F, 0.5F);
         }
     }
 
     @Override
     protected void tickDeath() {
-        // Custom 60-tick (3s) death: shadow hands erupt from below and drag him underground!
         this.customDeathTicks++;
         if (this.level() instanceof ServerLevel serverLevel) {
             BlockState below = serverLevel.getBlockState(this.blockPosition().below());
@@ -153,21 +158,21 @@ public class LamplighterEntity extends Monster implements GeoEntity {
                         4, 0.4D, 0.2D, 0.4D, 0.02D);
             }
 
-            // At tick 48, his massive pickaxe flies UP out of the place where he was dragged under!
             if (this.customDeathTicks >= 48 && !this.pickaxeDropped) {
                 this.pickaxeDropped = true;
-                ItemEntity dropped = new ItemEntity(
-                        serverLevel,
-                        this.getX(),
-                        this.getY() + 0.35D,
-                        this.getZ(),
-                        new ItemStack(ModItems.RUSTED_PICKAXE.get())
-                );
-                double vx = (this.random.nextDouble() - 0.5D) * 0.16D;
-                double vz = (this.random.nextDouble() - 0.5D) * 0.16D;
-                dropped.setDeltaMovement(vx, 0.52D, vz);
-                serverLevel.addFreshEntity(dropped);
-                serverLevel.playSound(null, this.blockPosition(), SoundEvents.ANVIL_FALL, SoundSource.HOSTILE, 1.2F, 0.85F);
+                // Launch his massive pickaxe UP out of the ground where he was pulled under
+                ItemEntity pick = new ItemEntity(serverLevel, this.getX(), this.getY() + 0.35D, this.getZ(),
+                        new ItemStack(ModItems.RUSTED_PICKAXE.get()));
+                pick.setDeltaMovement((this.random.nextDouble() - 0.5D) * 0.16D, 0.54D, (this.random.nextDouble() - 0.5D) * 0.16D);
+                serverLevel.addFreshEntity(pick);
+
+                // Drop 1-2 Soot Shards
+                ItemEntity shard = new ItemEntity(serverLevel, this.getX(), this.getY() + 0.3D, this.getZ(),
+                        new ItemStack(ModItems.SOOT_SHARD.get(), 1 + this.random.nextInt(2)));
+                shard.setDeltaMovement((this.random.nextDouble() - 0.5D) * 0.2D, 0.42D, (this.random.nextDouble() - 0.5D) * 0.2D);
+                serverLevel.addFreshEntity(shard);
+
+                serverLevel.playSound(null, this.blockPosition(), SoundEvents.ANVIL_FALL, SoundSource.HOSTILE, 1.3F, 0.8F);
             }
         }
 
@@ -181,7 +186,6 @@ public class LamplighterEntity extends Monster implements GeoEntity {
         this.setPhase(PHASE_HUNT);
         this.setTarget(target);
         this.setFrozen(false);
-        this.playSound(ModSounds.ENTITY_HUNT.get(), 1.6F, 0.85F);
     }
 
     public void stunByBell(Player player, int durationTicks) {
@@ -219,7 +223,8 @@ public class LamplighterEntity extends Monster implements GeoEntity {
         );
         double dist = toEntity.length();
         double dot = look.dot(toEntity.normalize());
-        return dot > 1.0D - 0.08D / Math.max(dist * 0.15D, 0.5D) && player.hasLineOfSight(this);
+        // Slightly generous FOV cone so looking in his direction immediately freezes him
+        return dot > Math.max(0.55D, 1.0D - 0.16D / Math.max(dist * 0.10D, 0.45D)) && player.hasLineOfSight(this);
     }
 
     @Override
@@ -238,26 +243,49 @@ public class LamplighterEntity extends Monster implements GeoEntity {
             }
             if (this.huntCooldown > 0) this.huntCooldown--;
 
-            Player nearest = this.level().getNearestPlayer(this, 24.0D);
+            Player nearest = this.level().getNearestPlayer(this, 32.0D);
             if (nearest != null && !nearest.isCreative() && !nearest.isSpectator()) {
-                double dist = this.distanceTo(nearest);
                 boolean lookedAt = isPlayerLookingAtMe(nearest);
-                if (this.getPhase() == PHASE_STALK && lookedAt && dist > 6.5D) {
+
+                // CORE MECHANIC: Freeze completely when watched; stalk & ATTACK when NOT watched!
+                if (lookedAt) {
+                    // Distant watch & vanish: stares briefly from far away, then disappears into smoke!
+                    if (this.distanceTo(nearest) >= 18.0D) {
+                        this.distantWatchTicks++;
+                        if (this.distantWatchTicks > 28 && this.level() instanceof ServerLevel sl) {
+                            sl.sendParticles(ParticleTypes.LARGE_SMOKE, this.getX(), this.getY() + 1.8D, this.getZ(), 28, 0.7D, 1.4D, 0.7D, 0.04D);
+                            sl.playSound(null, this.blockPosition(), ModSounds.LANTERN_CLICK.get(), SoundSource.HOSTILE, 1.4F, 0.6F);
+                            this.discard();
+                            return;
+                        }
+                    } else {
+                        this.distantWatchTicks = 0;
+                    }
                     this.setFrozen(true);
+                    this.setTarget(null);
                     this.getNavigation().stop();
-                    this.stareTicks++;
                 } else {
                     this.setFrozen(false);
-                    if (lookedAt && dist <= 6.5D) this.stareTicks += 3;
-                    else if (this.stareTicks > 0) this.stareTicks--;
+                    if (!isNearSaltTorch(nearest.blockPosition())) {
+                        triggerHunt(nearest);
+                    }
+                    // Loud terrifying roar roughly every ~15 seconds (260-340 ticks) when player can't see him!
+                    this.roarTimer--;
+                    // Occasional agonized pained wail sound
+                    this.wailTimer--;
+                    if (this.wailTimer <= 0) {
+                        this.wailTimer = 440 + this.random.nextInt(320);
+                        this.level().playSound(null, this.blockPosition(), ModSounds.ENTITY_WAIL.get(),
+                                SoundSource.HOSTILE, 2.2F, 0.58F + this.random.nextFloat() * 0.14F);
+                    }
+                    if (this.roarTimer <= 0) {
+                        this.roarTimer = 260 + this.random.nextInt(80);
+                        this.level().playSound(null, this.blockPosition(), ModSounds.ENTITY_HUNT.get(),
+                                SoundSource.HOSTILE, 2.8F, 0.52F + this.random.nextFloat() * 0.12F);
+                    }
                 }
 
-                int lightLevel = this.level().getMaxLocalRawBrightness(nearest.blockPosition());
-                if ((this.stareTicks > 50 || (lightLevel <= 2 && dist < 9.0D)) && !isNearSaltTorch(nearest.blockPosition())) {
-                    triggerHunt(nearest);
-                }
-
-                if (this.getPhase() == PHASE_HUNT && dist < 12.0D) {
+                if (this.getPhase() == PHASE_HUNT && !this.isFrozen() && this.distanceTo(nearest) < 12.0D) {
                     nearest.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 60, 0, false, false));
                 }
             } else {
@@ -272,13 +300,15 @@ public class LamplighterEntity extends Monster implements GeoEntity {
                 this.setPhase(PHASE_STALK);
                 this.setTarget(null);
             }
-        } else if (this.getDeltaMovement().horizontalDistanceSqr() > 0.001D && this.random.nextFloat() < 0.35F) {
-            // Subtle spark/dust trail where the pickaxe and lantern drag on the floor!
-            this.level().addParticle(ParticleTypes.SMOKE,
-                    this.getX() + (this.random.nextDouble() - 0.5D) * 1.1D,
-                    this.getY() + 0.08D,
-                    this.getZ() + (this.random.nextDouble() - 0.5D) * 1.1D,
-                    0.0D, 0.02D, 0.0D);
+        } else if (!this.isFrozen() && this.getDeltaMovement().horizontalDistanceSqr() > 0.0008D && this.random.nextFloat() < 0.6F) {
+            // Trailing sparks & stone dust RIGHT behind him where the pickaxe blade & lantern scrape the ground!
+            Vec3 back = this.getLookAngle().scale(-1.0D).normalize();
+            double tx = this.getX() + back.x * 1.15D + (this.random.nextDouble() - 0.5D) * 0.75D;
+            double tz = this.getZ() + back.z * 1.15D + (this.random.nextDouble() - 0.5D) * 0.75D;
+            this.level().addParticle(ParticleTypes.SMOKE, tx, this.getY() + 0.06D, tz, 0.0D, 0.015D, 0.0D);
+            if (this.random.nextFloat() < 0.25F) {
+                this.level().addParticle(ParticleTypes.CRIT, tx, this.getY() + 0.08D, tz, 0.0D, 0.03D, 0.0D);
+            }
         }
     }
 
@@ -313,21 +343,11 @@ public class LamplighterEntity extends Monster implements GeoEntity {
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         controllers.add(new AnimationController<>(this, "main_controller", 4, state -> {
-            if (this.isCustomDying()) {
-                return state.setAndContinue(DEATH_ANIM);
-            }
-            if (this.entityData.get(DATA_ATTACK_TICKS) > 0) {
-                return state.setAndContinue(ATTACK_ANIM);
-            }
-            if (this.isFrozen()) {
-                return state.setAndContinue(FREEZE_ANIM);
-            }
-            if (this.getPhase() == PHASE_HUNT && state.isMoving()) {
-                return state.setAndContinue(HUNT_ANIM);
-            }
-            if (state.isMoving()) {
-                return state.setAndContinue(WALK_ANIM);
-            }
+            if (this.isCustomDying()) return state.setAndContinue(DEATH_ANIM);
+            if (this.entityData.get(DATA_ATTACK_TICKS) > 0) return state.setAndContinue(ATTACK_ANIM);
+            if (this.isFrozen()) return state.setAndContinue(FREEZE_ANIM);
+            if (this.getPhase() == PHASE_HUNT && state.isMoving()) return state.setAndContinue(HUNT_ANIM);
+            if (state.isMoving()) return state.setAndContinue(WALK_ANIM);
             return state.setAndContinue(IDLE_ANIM);
         }));
     }

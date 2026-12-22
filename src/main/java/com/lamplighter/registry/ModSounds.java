@@ -15,6 +15,7 @@ public class ModSounds {
     public static final RegistryObject<SoundEvent> ENTITY_STEP = registerSound("entity.lamplighter.step");
     public static final RegistryObject<SoundEvent> ENTITY_HUM = registerSound("entity.lamplighter.hum");
     public static final RegistryObject<SoundEvent> ENTITY_HUNT = registerSound("entity.lamplighter.hunt");
+    public static final RegistryObject<SoundEvent> ENTITY_WAIL = registerSound("entity.lamplighter.wail");
     public static final RegistryObject<SoundEvent> LANTERN_CLICK = registerSound("block.false_lantern.click");
     public static final RegistryObject<SoundEvent> TORCH_SNUFF = registerSound("block.torch.snuff");
     public static final RegistryObject<SoundEvent> BELL_RING = registerSound("item.miners_bell.ring");

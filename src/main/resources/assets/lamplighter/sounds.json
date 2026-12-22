@@ -29,5 +29,11 @@
     "sounds": [
       "minecraft:block/bell/bell_use01"
     ]
+  },
+  "entity.lamplighter.wail": {
+    "sounds": [
+      "minecraft:entity/ghast/scream1",
+      "minecraft:entity/enderman/scream1"
+    ]
   }
 }

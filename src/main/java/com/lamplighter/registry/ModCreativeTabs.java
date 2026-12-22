@@ -23,11 +23,17 @@ public class ModCreativeTabs {
                         output.accept(ModItems.FALSE_LANTERN.get());
                         output.accept(ModItems.MINERS_BELL.get());
                         output.accept(ModItems.RUSTED_PICKAXE.get());
+                        output.accept(ModItems.RUSTY_COMPASS.get());
+                        output.accept(ModItems.OIL_FLASK.get());
+                        output.accept(ModItems.WARD_CHARM.get());
+                        output.accept(ModItems.SOOT_SHARD.get());
                         output.accept(ModItems.FLINT_WICK.get());
                         output.accept(ModItems.DIARY_PAGE_1.get());
                         output.accept(ModItems.DIARY_PAGE_2.get());
                         output.accept(ModItems.DIARY_PAGE_3.get());
                         output.accept(ModItems.LAMPLIGHTER_SPAWN_EGG.get());
+                        output.accept(ModItems.CINDER_CRAWLER_SPAWN_EGG.get());
+                        output.accept(ModItems.WICK_MIMIC_SPAWN_EGG.get());
                     })
                     .build());
 
